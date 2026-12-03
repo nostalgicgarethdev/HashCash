@@ -1,0 +1,350 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HashCash — quantum-safe proof-of-work cash</title>
+<meta name="description" content="HashCash is an experimental post-quantum UTXO chain: proof-of-work coins, a Proof-of-History clock and hash-based signatures. Run a node in four commands.">
+<link rel="canonical" href="https://www.quantumcash.online/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://www.quantumcash.online/"><meta property="og:title" content="HashCash"><meta property="og:description" content="Quantum-safe proof-of-work cash. Experimental testnet. Run a node."><meta property="og:image" content="https://www.quantumcash.online/og.png">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://www.quantumcash.online/og.png">
+<link rel="icon" href="/logo.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#f5f1e8"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f1e8;--p:#fbf9f3;--l:#ddd6c6;--l2:#c9c0ac;--t:#16130f;--m:#6b6457;--d:#9a917f;--a:#e8400f;--ink:#16130f}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--t);font:400 17px/1.6 Geist,Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.mono{font-family:"Geist Mono",ui-monospace,Menlo,monospace}
+a{color:inherit;text-decoration:none}
+.w{max-width:1160px;margin:auto;padding:0 32px}
+.castrip{background:var(--ink);color:#b9b2a2;font:12px "Geist Mono",monospace}.castrip .w{display:flex;align-items:center;justify-content:center;gap:10px;padding-top:8px;padding-bottom:8px;flex-wrap:wrap}.castrip b{color:#ff7a50;font-weight:500}.castrip code{color:#f5f1e8;word-break:break-all}.castrip button,.castrip a{height:24px;padding:0 10px;border:1px solid #4a443a;border-radius:6px;background:none;color:#f5f1e8;font:inherit;cursor:pointer;display:inline-flex;align-items:center}.castrip button:hover,.castrip a:hover{border-color:#ff7a50}
+header{position:sticky;top:0;z-index:20;background:#f5f1e8e6;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--l)}
+.hd{display:flex;align-items:center;gap:28px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:18px;letter-spacing:-.02em;flex:none}.brand img{width:28px;height:28px;border-radius:7px}
+nav.tabs{display:flex;gap:4px;flex:1;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs a{flex:none;font-size:14px;color:var(--m);padding:7px 14px;border-radius:999px;white-space:nowrap;transition:.15s}nav.tabs a:hover{color:var(--t)}nav.tabs a.on{background:var(--ink);color:var(--bg)}
+.gh{display:inline-flex;align-items:center;gap:8px;font-size:14px;border:1px solid var(--l2);padding:7px 14px;border-radius:999px;flex:none}.gh:hover{border-color:var(--t)}
+.btn{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 22px;border-radius:999px;font-size:15px;font-weight:500;background:var(--ink);color:var(--bg);border:0;cursor:pointer;font-family:inherit;transition:.15s}
+.btn.o{background:transparent;color:var(--t);border:1px solid var(--l2)}.btn:hover{transform:translateY(-1px)}.btn.o:hover{border-color:var(--t)}.btn.v{background:var(--a);color:#fff}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--m)}
+.eyebrow i{display:inline-block;width:8px;height:8px;background:var(--a);margin-right:10px;vertical-align:0;border-radius:2px}
+.hero{padding:96px 0 0;position:relative;overflow:hidden}
+#ht{position:absolute;right:-170px;top:10px;width:600px;height:600px;pointer-events:none}
+.hero h1{font-family:"Instrument Serif",Georgia,serif;font-size:clamp(52px,8.2vw,112px);line-height:.95;letter-spacing:-.025em;font-weight:400;margin:26px 0 28px;max-width:860px;position:relative}
+.hero h1 em{color:var(--a);font-style:italic}
+.hero p.lead{font-size:20px;color:var(--m);max-width:580px;margin:0 0 36px;position:relative}
+.cta{display:flex;gap:12px;flex-wrap:wrap;position:relative}
+.clockline{margin-top:80px;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--l);position:relative}
+.clockline>div{padding:22px 0 26px 20px;border-right:1px solid var(--l)}.clockline>div:first-child{padding-left:0}.clockline>div:last-child{border-right:0}
+.clockline b{display:block;font-size:24px;font-weight:400;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.clockline span{font-size:11px;color:var(--m);letter-spacing:.1em;text-transform:uppercase}
+.bar{height:2px;background:var(--l);margin-top:14px;position:relative}.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--a);width:0}
+section{padding:104px 0;border-top:1px solid var(--l)}
+h2{font-family:"Instrument Serif",Georgia,serif;font-size:clamp(40px,5vw,66px);letter-spacing:-.02em;font-weight:400;line-height:1;margin:18px 0 18px;max-width:780px}
+.sub{color:var(--m);font-size:18px;max-width:640px;margin:0 0 52px}
+.spec{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.spec>div{padding:30px;border:1px solid var(--l);border-radius:20px;background:var(--p)}
+.spec .k{font-size:11px;color:var(--a);letter-spacing:.12em}.spec h3{font-size:26px;font-weight:500;letter-spacing:-.02em;margin:34px 0 10px}.spec p{color:var(--m);margin:0 0 26px;font-size:16px}
+.spec dl{margin:0;border-top:1px solid var(--l);font-size:13px}.spec dl div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--l)}.spec dt{color:var(--m)}.spec dd{margin:0;text-align:right}
+.panel{border:1px solid var(--l);border-radius:20px;background:var(--p);overflow:hidden}
+.ph{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--l);font-size:13px;color:var(--m)}
+.live{color:var(--t)}.live i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--a);margin-right:8px;animation:p 2s infinite}@keyframes p{50%{opacity:.25}}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);border-bottom:1px solid var(--l)}.stats div{padding:18px 20px;border-right:1px solid var(--l)}.stats div:last-child{border-right:0}
+.stats span{font-size:11px;color:var(--m);letter-spacing:.08em;text-transform:uppercase}.stats b{display:block;font-weight:400;font-size:22px;margin-top:4px;font-variant-numeric:tabular-nums}
+.pg{display:grid;grid-template-columns:1fr 340px}
+.tbl{border-right:1px solid var(--l);font-size:13px;min-width:0}
+.th,.row{display:grid;grid-template-columns:.6fr .6fr 1.3fr 1.3fr .4fr;gap:12px;padding:11px 20px;border-bottom:1px solid var(--l)}
+.tx .th,.tx .row{grid-template-columns:1.1fr .8fr 1.3fr .7fr}
+.th{color:var(--d);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.row{color:#3b362d}.hx{color:var(--m)}.acc{color:var(--t)}.ok{color:var(--a)}
+.row.clk{cursor:pointer}.row.clk:hover{background:#e8400f10}
+.look{display:flex;gap:8px;padding:14px 20px;border-bottom:1px solid var(--l);align-items:center}
+.look input{flex:1;min-width:0}
+.look .btn{height:42px;padding:0 18px;flex:0 0 auto}
+#lookerr{padding:0 20px 12px;font-size:12px;color:var(--m);display:none}
+#xview .xhead{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 20px;border-bottom:1px solid var(--l)}
+#xview .xback{background:0;border:0;color:var(--a);cursor:pointer;font:inherit;font-size:13px;padding:0}
+#xview .xbody{padding:8px 20px 20px;font-size:13px;color:#3b362d}
+#xview .kv{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--l);align-items:baseline}
+#xview .kv span{color:var(--m);flex:0 0 auto}
+#xview .kv b{font-weight:400;color:var(--t);word-break:break-all;text-align:right}
+.copy{cursor:pointer;border-bottom:1px dotted var(--m)}.copy:hover{color:var(--a)}
+.new{animation:f 1.2s ease-out}@keyframes f{from{background:#e8400f1c}}
+.cap{padding:14px 20px 10px;font-size:11px;color:var(--d);letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid var(--l)}
+.sd{padding:20px}.acct{display:flex;justify-content:space-between;align-items:baseline;padding:14px 0;border-bottom:1px solid var(--l);font-size:13px;color:var(--m)}.acct b{color:var(--t);font-weight:400;font-size:18px}
+label{display:block;font-size:11px;color:var(--d);letter-spacing:.1em;text-transform:uppercase;margin:18px 0 8px}
+select,input{width:100%;height:42px;background:#fff;color:var(--t);border:1px solid var(--l2);border-radius:12px;padding:0 12px;font:inherit;font-size:14px;outline:0}select:focus,input:focus{border-color:var(--t)}
+#send{width:100%;justify-content:center;margin-top:18px}
+#sig{margin-top:14px;font-size:11px;line-height:1.5;color:var(--m);word-break:break-all;white-space:pre-wrap;min-height:60px}
+.code{border-radius:20px;background:var(--ink);overflow:hidden;color:#e9e3d4}
+.code .ph{border-color:#2c2721;color:#8f8878}
+.code pre{margin:0;padding:24px;font-size:14px;line-height:1.95;overflow:auto;color:#e9e3d4}.code .c{color:#7d7666}.code .p{color:#ff7a50}
+.code .ph button{background:none;border:1px solid #4a443a;color:#e9e3d4;border-radius:6px;font:500 12px "Geist Mono",monospace;padding:4px 10px;cursor:pointer}.code .ph button:hover{border-color:#ff7a50}
+.node{background:var(--p)}
+.nodegrid{display:grid;grid-template-columns:1fr 1.15fr;gap:56px;align-items:start}
+.gives{list-style:none;margin:0 0 30px;padding:0;border-top:1px solid var(--l)}.gives li{padding:16px 0;border-bottom:1px solid var(--l);color:var(--m);font-size:16px}.gives b{color:var(--t);font-weight:500;display:block;font-size:17px}
+.seed{display:flex;align-items:center;gap:12px;margin-top:20px;padding:16px 18px;border:1px solid var(--l);border-radius:16px;background:var(--bg);font-size:13px}.seed i{width:8px;height:8px;border-radius:50%;background:var(--d);flex:none}.seed.up i{background:#1f9d55}.seed span{color:var(--m)}
+.plain .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.steps article{border:1px solid var(--l);border-radius:20px;padding:28px 26px 30px;background:var(--p)}
+.steps b{display:block;font-size:12px;letter-spacing:.12em;color:var(--a);font-weight:500;margin-bottom:14px}
+.steps h3{font-size:24px;letter-spacing:-.02em;font-weight:500;margin:0 0 10px}
+.steps p{margin:0;color:var(--m);font-size:16px;line-height:1.55}
+.rm{border-top:1px solid var(--l)}.rm>div{display:grid;grid-template-columns:120px 1fr 110px;gap:20px;padding:22px 0;border-bottom:1px solid var(--l);align-items:baseline}
+.rm .ph2{color:var(--d);font-size:13px}.rm b{font-weight:500}.rm p{margin:4px 0 0;color:var(--m);font-size:15px}.rm .st{font-size:12px;text-align:right;color:var(--m)}.rm .st.on{color:var(--a)}
+.note{display:flex;gap:16px;align-items:flex-start;border:1px solid var(--l);border-radius:20px;padding:22px 24px;color:var(--m);font-size:15px;background:var(--p)}.note b{color:var(--t);font-weight:500}
+footer{padding:48px 0 64px;color:var(--m);font-size:13px;border-top:1px solid var(--l)}footer .w{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}.fca{word-break:break-all}
+@media(max-width:900px){.w{padding:0 20px}.hd{flex-wrap:wrap;height:auto;gap:0 12px;padding-top:12px;padding-bottom:10px}.brand{order:1;flex:1}.gh{order:2;padding:6px 12px}nav.tabs{order:3;flex:0 0 100%;margin:10px -20px 0;padding:0 20px}html{scroll-padding-top:130px}
+.hero{padding:64px 0 0}#ht{width:380px;height:380px;right:-150px;top:-20px;opacity:.28}.clockline{grid-template-columns:1fr 1fr;margin-top:56px}.clockline>div{padding:16px 0 16px 0!important;border-right:0;border-bottom:1px solid var(--l)}.clockline b{font-size:19px}
+section{padding:72px 0}.spec,.pg,.nodegrid,.plain .steps{grid-template-columns:1fr}.nodegrid{gap:36px}.stats{grid-template-columns:1fr 1fr}.stats div:nth-child(5){display:none}.stats div{border-bottom:1px solid var(--l)}
+.tbl{border-right:0;border-bottom:1px solid var(--l)}.th,.row{grid-template-columns:.6fr .6fr 1.4fr .4fr}.hide-s{display:none}.tx .th,.tx .row{grid-template-columns:1fr .8fr 1.1fr}.rm>div{grid-template-columns:1fr;gap:4px}.rm .st{text-align:left}}
+
+</style></head><body>
+<div class="castrip"><div class="w"><b>$QCash</b><code id="ca">D3HzbYDt9tQTaPY7sNT7qprQs9B9JaYSR6fKncLgpump</code><button type="button" id="cacopy">Copy</button><a href="https://pump.fun/coin/D3HzbYDt9tQTaPY7sNT7qprQs9B9JaYSR6fKncLgpump" target="_blank" rel="noopener">pump.fun</a></div></div>
+<header><div class="w hd"><a class="brand" href="#top"><img src="/logo.svg" alt="">HashCash</a>
+<nav class="tabs" id="tabs"><a href="#node">Run a node</a><a href="#plain">What it is</a><a href="#primitives">Protocol</a><a href="#devnet">Testnet</a><a href="#roadmap">Roadmap</a></nav>
+<a class="gh" href="https://github.com/nostalgicgarethdev/HashCash" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg>GitHub</a></div></header>
+
+<div class="hero" id="top"><canvas id="ht" width="640" height="640" aria-hidden="true"></canvas><div class="w" style="position:relative">
+<div class="eyebrow mono"><i></i>Experimental testnet · v0.1</div>
+<h1>Proof-of-work cash that a quantum computer <em>can’t forge.</em></h1>
+<p class="lead">HashCash stamps every coin with work, orders every payment with a hash clock, and signs spends with hash-based keys instead of elliptic curves. It is a small Go chain you can run on your own machine in four commands.</p>
+<div class="cta"><a class="btn v" href="#node">Run a node →</a><a class="btn o" href="#devnet">Watch the testnet</a></div>
+<div class="clockline mono">
+<div><span>PoH slot</span><b id="hs">0</b><div class="bar"><i id="hb"></i></div></div>
+<div><span>Hashes / slot</span><b>12,500</b></div>
+<div><span>Signature</span><b>W-OTS · 2,144 B</b></div>
+<div><span>Current PoH</span><b id="hh" style="font-size:19px;padding-top:4px">—</b></div>
+</div></div></div>
+
+<section class="node" id="node"><div class="w nodegrid">
+<div><div class="eyebrow mono"><i></i>Run a node</div><h2>The network is whoever runs it.</h2>
+<p class="sub" style="margin-bottom:28px">One Go binary is the node, the miner and the wallet. Needs Go 1.24 or newer and about a minute.</p>
+<ul class="gives"><li><b>A full validating chain</b>Your node checks every block, hash-clock tick and one-time signature itself. It trusts nobody.</li><li><b>Test coins you mine</b>Rewards go to your own address. Send them with real post-quantum signatures.</li><li><b>Your own explorer API</b>Stats, blocks and UTXOs on localhost:8545, readable by the site and any script.</li></ul>
+<a class="btn o" href="https://github.com/nostalgicgarethdev/HashCash" target="_blank" rel="noopener">View the repository →</a>
+<div class="seed" id="seed"><i></i><span id="seedt">Checking the public testnet…</span></div></div>
+<div class="code mono"><div class="ph"><span>terminal</span><button type="button" id="nodecopy">Copy all</button></div><pre id="nodecmd"><span class="c"># get the code and build it</span>
+<span class="p">$</span> git clone https://github.com/nostalgicgarethdev/HashCash
+<span class="p">$</span> cd HashCash &amp;&amp; go build -o qcash ./cmd/qcash
+<span class="c"># make a wallet and start mining to it</span>
+<span class="p">$</span> ./qcash wallet new -w me.json
+<span class="p">$</span> ./qcash node -miner $(./qcash wallet address -w me.json)
+<span class="c"># in a second terminal: see it running</span>
+<span class="p">$</span> curl localhost:8545/stats
+<span class="p">$</span> ./qcash wallet balance -w me.json</pre></div>
+</div></section>
+<section class="plain" id="plain"><div class="w">
+<div class="eyebrow mono"><i></i>In plain words</div>
+<h2>What HashCash actually is.</h2>
+<p class="sub">It is software for a small chain. The QCASH on the testnet is test money with no value, and it is separate from the $QCash token on Solana.</p>
+<div class="steps">
+<article><b>01</b><h3>Coins stamped with work</h3><p>Each coin is an unspent output, spent whole, as in Bitcoin. Blocks are sealed with SHA-256 proof-of-work. The reward starts at 50 QCASH and halves every 210,000 blocks.</p></article>
+<article><b>02</b><h3>A clock made of hashes</h3><p>A chain of SHA-256 hashes ticks 12,500 times each slot and mixes in every transaction. That stamps an order nobody can skip ahead of.</p></article>
+<article><b>03</b><h3>Quantum-safe signatures</h3><p>Every spend is signed with a Winternitz one-time key. It relies only on hash functions, so there is no elliptic-curve key for a quantum computer to break. A key that has already signed is rejected.</p></article>
+</div></div></section>
+<section id="primitives"><div class="w">
+<div class="eyebrow mono"><i></i>Protocol</div>
+<h2>Three primitives. Nothing else.</h2>
+<p class="sub">Each piece is small enough to read in an afternoon and verified by every node.</p>
+<div class="spec">
+<div><span class="k mono">01 / LEDGER</span><h3>UTXO</h3><p>Coins are discrete outputs, spent whole, as in Bitcoin. Blocks are sealed with SHA-256 proof-of-work.</p>
+<dl class="mono"><div><dt>Block reward</dt><dd>50 QCASH</dd></div><div><dt>Halving</dt><dd>210,000 blocks</dd></div><div><dt>Base unit</dt><dd>10⁻⁸ QCASH</dd></div></dl></div>
+<div><span class="k mono">02 / ORDERING</span><h3>Proof-of-History</h3><p>A sequential SHA-256 chain ticks through every slot and mixes in each transaction. Order is provable and cannot be fast-forwarded.</p>
+<dl class="mono"><div><dt>Ticks per slot</dt><dd>12,500</dd></div><div><dt>Empty slots</dt><dd>must tick</dd></div><div><dt>Verification</dt><dd>full replay</dd></div></dl></div>
+<div><span class="k mono">03 / AUTHORISATION</span><h3>W-OTS signatures</h3><p>Every spend is signed with Winternitz one-time keys built only on SHA-256. No elliptic curves to break.</p>
+<dl class="mono"><div><dt>Parameters</dt><dd>n=32, w=16</dd></div><div><dt>Key / signature</dt><dd>2,144 B</dd></div><div><dt>Key reuse</dt><dd>rejected by consensus</dd></div></dl></div>
+</div></div></section>
+
+<section id="devnet"><div class="w">
+<div class="eyebrow mono"><i></i>Public testnet</div>
+<h2 id="dh">One public testnet, the same for every visitor.</h2>
+<p class="sub">This panel reads the shared public testnet. Everyone who opens this page sees the same blocks. Look up a test address, open a block or a payment, and send test QCASH with the form on the right.</p>
+<div class="panel mono">
+<div class="ph"><span id="pl">hashcash-testnet · public node</span><span class="live" id="pls"><i></i>Public testnet</span></div>
+<div class="stats"><div><span>Height</span><b id="dH">0</b></div><div><span>Supply</span><b id="dS">0</b></div><div><span>Transactions</span><b id="dT">0</b></div><div><span>Spent keys</span><b id="dB">0</b></div><div><span>PoH ticks</span><b id="dP">0</b></div></div>
+<div class="pg"><div class="tbl">
+<form class="look" id="lookf"><input id="look" name="addr" placeholder="Paste a 64-character test address" spellcheck="false" autocomplete="off"><button class="btn o" type="submit">Look up</button></form>
+<div id="lookerr"></div>
+<div id="lists">
+<div class="cap">Blocks</div><div class="th"><span>Height</span><span>Slot</span><span>Hash</span><span class="hide-s">PoH</span><span>Txs</span></div><div id="feed"></div>
+<div class="tx"><div class="cap">Transactions</div><div class="th"><span>Tx</span><span>Amount</span><span class="hide-s">To</span><span>Type</span></div><div id="txs"></div></div>
+</div>
+<div id="xview" style="display:none"><div class="xhead"><button type="button" class="xback" id="xback">Back</button><span id="xcap" style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--d)"></span></div><div class="xbody" id="xbody"></div></div>
+</div>
+<div class="sd"><div class="acct"><span>alice · local demo</span><b id="bA">0</b></div><div class="acct"><span>bob</span><b id="bB">0</b></div>
+<label>Direction</label><select id="from"><option value="A">alice → bob</option><option value="B">bob → alice</option></select>
+<label>Amount · QCASH</label><input id="amt" type="number" value="5" min="0.1" step="0.1">
+<button class="btn" id="send">Sign and broadcast</button><div id="sig"></div></div>
+</div></div></div></section>
+
+<section id="roadmap"><div class="w">
+<div class="eyebrow mono"><i></i>Roadmap</div><h2>Where it goes next.</h2><p class="sub">Research milestones, not promises.</p>
+<div class="rm">
+<div><span class="ph2 mono">v0.1</span><div><b>Public testnet</b><p>One shared chain on quantumcash.online. Every visitor sees the same blocks. The local devnet, wallet CLI and explorer API are included.</p></div><span class="st on mono">Shipped</span></div>
+<div><span class="ph2 mono">v0.2</span><div><b>Peer-to-peer network</b><p>Block and transaction gossip with heaviest-chain fork choice.</p></div><span class="st mono">Research</span></div>
+<div><span class="ph2 mono">v0.3</span><div><b>Reusable post-quantum keys</b><p>XMSS, SLH-DSA (SPHINCS+) or ML-DSA in place of one-time keys.</p></div><span class="st mono">Research</span></div>
+<div><span class="ph2 mono">v0.4</span><div><b>Leader schedule and retargeting</b><p>Per-slot leaders, difficulty adjustment and parallel PoH verification.</p></div><span class="st mono">Research</span></div>
+</div>
+<div class="note" style="margin-top:64px"><span class="mono" style="color:var(--a)">!</span><div><b>The chain is an experimental testnet.</b> Testnet QCASH has no value. The HashCash software is unaudited. The public testnet is one shared chain, not a peer-to-peer network yet.</div></div>
+</div></section>
+<footer><div class="w"><span>HashCash · MIT licence</span><span class="mono fca">$QCash on Solana · on-chain name Quantum Cash · CA D3HzbYDt9tQTaPY7sNT7qprQs9B9JaYSR6fKncLgpump</span><span class="mono">quantumcash.online</span></div></footer>
+<script>
+
+// ---- sync SHA-256 ----
+const K=new Uint32Array([0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);
+const W=new Uint32Array(64);
+function sha(m){const l=m.length,n=((l+9+63)>>6)<<6,b=new Uint8Array(n);b.set(m);b[l]=0x80;const bl=l*8;b[n-4]=bl>>>24;b[n-3]=bl>>>16;b[n-2]=bl>>>8;b[n-1]=bl;
+let h0=0x6a09e667,h1=0xbb67ae85,h2=0x3c6ef372,h3=0xa54ff53a,h4=0x510e527f,h5=0x9b05688c,h6=0x1f83d9ab,h7=0x5be0cd19;
+for(let o=0;o<n;o+=64){for(let i=0;i<16;i++)W[i]=b[o+4*i]<<24|b[o+4*i+1]<<16|b[o+4*i+2]<<8|b[o+4*i+3];
+for(let i=16;i<64;i++){const x=W[i-15],y=W[i-2];W[i]=((x>>>7|x<<25)^(x>>>18|x<<14)^x>>>3)+W[i-7]+((y>>>17|y<<15)^(y>>>19|y<<13)^y>>>10)+W[i-16]|0}
+let a=h0,c=h1,d=h2,e=h3,f=h4,g=h5,hh=h6,k=h7;
+for(let i=0;i<64;i++){const t1=k+((f>>>6|f<<26)^(f>>>11|f<<21)^(f>>>25|f<<7))+(f&g^~f&hh)+K[i]+W[i]|0,t2=((a>>>2|a<<30)^(a>>>13|a<<19)^(a>>>22|a<<10))+(a&c^a&d^c&d)|0;k=hh;hh=g;g=f;f=e+t1|0;e=d;d=c;c=a;a=t1+t2|0}
+h0=h0+a|0;h1=h1+c|0;h2=h2+d|0;h3=h3+e|0;h4=h4+f|0;h5=h5+g|0;h6=h6+hh|0;h7=h7+k|0}
+const r=new Uint8Array(32),H=[h0,h1,h2,h3,h4,h5,h6,h7];for(let i=0;i<8;i++){r[4*i]=H[i]>>>24;r[4*i+1]=H[i]>>>16;r[4*i+2]=H[i]>>>8;r[4*i+3]=H[i]}return r}
+const enc=s=>new TextEncoder().encode(s),cat=(...a)=>{const r=new Uint8Array(a.reduce((s,x)=>s+x.length,0));let o=0;for(const x of a){r.set(x,o);o+=x.length}return r};
+const hex=b=>[...b].map(x=>x.toString(16).padStart(2,'0')).join('');
+// ---- W-OTS (w=16, 67 chains) — same scheme as the Go node ----
+const chainH=(x,s,n,i)=>{for(let j=s;j<s+n;j++)x=sha(cat(enc('qc-wots'),new Uint8Array([i,j]),x));return x};
+const digits=m=>{const d=[];for(const b of m){d.push(b>>4,b&15)}let c=0;for(let i=0;i<64;i++)c+=15-d[i];d.push(c>>8&15,c>>4&15,c&15);return d};
+const sk=(seed,idx)=>{const r=[];for(let i=0;i<67;i++)r.push(sha(cat(enc('qc-sk'),seed,new Uint8Array([0,0,0,0,0,0,idx>>8&255,idx&255]),new Uint8Array([i]))));return r};
+const pub=s=>s.map((x,i)=>chainH(x,0,15,i));
+const addr=p=>sha(cat(enc('qc-addr'),...p));
+const sign=(s,m)=>{const d=digits(m);return s.map((x,i)=>chainH(x,0,d[i],i))};
+const verify=(p,m,g)=>{const d=digits(m);return g.every((x,i)=>hex(chainH(x,d[i],15-d[i],i))===hex(p[i]))};
+// ---- devnet ----
+const U=1e8;class Wal{constructor(n){this.seed=sha(enc(n+Math.random()));this.next=0;this.keys={}}fresh(){const s=sk(this.seed,this.next++),p=pub(s),a=hex(addr(p));this.keys[a]={s,p};return a}}
+const A=new Wal('alice'),B=new Wal('bob');let utxo=[],used=new Set(),blocks=[],mempool=[],ntx=0,poh=sha(enc('HashCash genesis')),slot=0,minerAddr=A.fresh();
+const bal=w=>utxo.filter(u=>w.keys[u.a]).reduce((s,u)=>s+u.v,0);
+function send(from,to,amt){const v=Math.round(amt*U),mine=utxo.filter(u=>from.keys[u.a]&&!mempool.some(t=>t.ins.includes(u)));
+ let ins=[],tot=0;for(const u of mine){if(tot>=v)break;ins.push(u);tot+=u.v}if(tot<v)return 'Not enough QCASH yet. Wait for a block.';
+ const addrs=new Set(ins.map(u=>u.a));for(const u of mine)if(!ins.includes(u)&&addrs.has(u.a)){ins.push(u);tot+=u.v}
+ const outs=[{a:to.fresh(),v}];if(tot>v)outs.push({a:from.fresh(),v:tot-v});
+ const m=sha(enc(JSON.stringify([ins.map(u=>u.id),outs])));let sigTxt='',ok=true;
+ for(const a of addrs){const k=from.keys[a],g=sign(k.s,m);ok=ok&&verify(k.p,m,g)&&hex(addr(k.p))===a;sigTxt=hex(cat(...g))}
+ if(!ok)return 'signature failed';const id=hex(sha(enc(hex(m)+Date.now())));mempool.push({id,ins,outs,addrs:[...addrs],m});
+ return {id,sig:sigTxt,ok}}
+function produce(){slot++;let x=poh;const txs=mempool.splice(0);const mix={};txs.forEach((t,i)=>mix[Math.floor(i*12500/(txs.length+1))]=enc(t.id));
+ for(let i=0;i<12500;i++)x=mix[i]?sha(cat(x,mix[i])):sha(x);poh=x;
+ if(used.has(minerAddr))minerAddr=A.fresh();
+ for(const t of txs){t.ins.forEach(u=>{utxo=utxo.filter(z=>z!==u)});t.addrs.forEach(a=>used.add(a));t.outs.forEach((o,i)=>utxo.push({id:t.id+':'+i,...o}));ntx++}
+ const cb={id:hex(sha(enc('cb'+slot))),a:minerAddr,v:50*U};utxo.push(cb);
+ let nonce=0,h;do{h=sha(enc(hex(poh)+slot+nonce++))}while(h[0]!==0);
+ const b={h:blocks.length,slot,hash:hex(h),poh:hex(poh),txs};blocks.unshift(b);render(b)}
+const $=id=>document.getElementById(id),fmt=v=>(v/U).toLocaleString(undefined,{maximumFractionDigits:2});
+function render(b){if(window.__tn!==false)return;$('dH').textContent=b.h.toLocaleString();$('dS').textContent=fmt(utxo.reduce((s,u)=>s+u.v,0));$('dT').textContent=ntx;$('dB').textContent=used.size;$('dP').textContent=(b.slot*12500).toLocaleString();
+ $('bA').textContent=fmt(bal(A));$('bB').textContent=fmt(bal(B));
+ const r=document.createElement('div');r.className='row new';r.innerHTML=`<span class="acc">${b.h}</span><span>${b.slot}</span><span class="hx">${b.hash.slice(0,6)}…${b.hash.slice(-6)}</span><span class="hx hide-s">${b.poh.slice(0,6)}…${b.poh.slice(-6)}</span><span>${b.txs.length+1}</span>`;
+ const f=$('feed');f.prepend(r);while(f.children.length>9)f.lastChild.remove();
+ for(const t of b.txs){const l=document.createElement('div');l.className='row new';l.innerHTML=`<span class="acc">${t.id.slice(0,8)}</span><span>${fmt(t.outs[0].v)} QCASH</span><span class="hide-s">2,144 B sig</span><span class="ok">verified</span>`;const g=$('txs');g.prepend(l);while(g.children.length>6)g.lastChild.remove()}}
+$('send').onclick=()=>{const fA=$('from').value==='A',r=send(fA?A:B,fA?B:A,+$('amt').value||0);
+ $('sig').textContent=typeof r==='string'?r:`Signed with one-time key and verified · ${r.sig.length/2} bytes · included next slot\n${r.sig.slice(0,192)}…`};
+// auto activity so the explorer is never empty
+produce();produce();setInterval(produce,3000);setInterval(()=>{if(Math.random()<.6&&bal(A)>U){send(A,B,+(Math.random()*4+0.5).toFixed(2))}else if(bal(B)>U)send(B,A,+(Math.random()*2+0.2).toFixed(2))},2200);
+
+let hp=sha(enc('hero')),ht=0;(function tick(){for(let i=0;i<120;i++)hp=sha(hp);ht+=120;const f=(ht%12500)/12500;$('hb').style.width=(f*100)+'%';$('hs').textContent=Math.floor(ht/12500).toLocaleString();$('hh').textContent=hex(hp).slice(0,8)+'…'+hex(hp).slice(-4);requestAnimationFrame(tick)})();
+
+</script>
+<script>
+// Public testnet: shared chain behind /api/testnet. Falls back to the in-browser chain if unreachable.
+const TESTNET='/api/testnet';
+(()=>{
+const $=id=>document.getElementById(id),sh=h=>h?h.slice(0,6)+'…'+h.slice(-6):'',Q=1e8,fq=v=>(v/Q).toLocaleString(undefined,{maximumFractionDigits:4});
+const unhex=h=>Uint8Array.from(h.match(/../g).map(x=>parseInt(x,16)));
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)};
+const be=(n,l)=>{const r=new Uint8Array(l);for(let i=l-1;i>=0;i--){r[i]=n%256;n=Math.floor(n/256)}return r};
+// browser test wallet: one-time W-OTS keys derived from a seed kept only in this browser
+let W;try{W=JSON.parse(localStorage.getItem('qcw'))}catch(e){}
+if(!W||!W.seed){const r=new Uint8Array(32);crypto.getRandomValues(r);W={seed:hex(r),next:1};localStorage.setItem('qcw',JSON.stringify(W))}
+const saveW=()=>localStorage.setItem('qcw',JSON.stringify(W));
+const seedB=()=>unhex(W.seed),kc={};
+const key=i=>kc[i]||(kc[i]=(()=>{const s=sk(seedB(),i),p=pub(s);return{s,p,a:hex(addr(p))}})());
+const addrs=()=>{const r=[];for(let i=Math.max(0,W.next-40);i<W.next;i++)r.push(key(i).a);return r};
+const sighash=t=>{const p=[enc('qc-sighash')];for(const i of t.inputs){p.push(unhex(i.prev.txid),be(i.prev.index,4))}for(const o of t.outputs)p.push(be(o.value,8),unhex(o.address));p.push(enc(t.memo||''));return sha(cat(...p))};
+const post=(p,b)=>fetch(TESTNET+p,{method:'POST',body:JSON.stringify(b)}).then(async r=>{const j=await r.json();if(!r.ok)throw new Error(j.error||'failed');return j});
+let wal={utxos:[]},stash=null,last=null,view=null;
+const kindOf=t=>{if(!t.inputs||!t.inputs.length)return 'coinbase';if(t.kind)return t.kind;if(t.memo==='faucet')return 'faucet';if(t.memo==='faucet consolidation')return 'consolidation';return 'payment'};
+const copyEl=(a,label)=>`<span class="copy hx" title="Copy ${a}" data-copy="${a}">${label||sh(a)}</span>`;
+function closeView(){view=null;$('lists').style.display='';$('xview').style.display='none';$('lookerr').style.display='none'}
+function openView(title,html){view=view||{};$('lists').style.display='none';$('xview').style.display='';$('xcap').textContent=title;$('xbody').innerHTML=html;$('lookerr').style.display='none'}
+function outsHtml(outs){return (outs||[]).map(o=>`<div class="kv"><span>${fq(o.value)} QCASH</span><b>${copyEl(o.address,o.address)}</b></div>`).join('')||'<div class="kv"><span>No outputs</span><b></b></div>'}
+function showAddr(a,w){const bal=(w.utxos||[]).reduce((s,u)=>s+u.value,0);const rows=(w.utxos||[]).map(u=>`<div class="kv"><span>${fq(u.value)} QCASH · ${copyEl(u.txid,sh(u.txid))}:${u.index}</span><b></b></div>`).join('')||'<div class="kv"><span>No unspent outputs</span><b></b></div>';
+ view={type:'addr',a};openView('Address',`<div class="kv"><span>Address</span><b>${copyEl(a,a)}</b></div><div class="kv"><span>Balance</span><b>${fq(bal)} QCASH</b></div><div class="kv"><span>Unspent outputs</span><b>${(w.utxos||[]).length}</b></div>`+rows)}
+function findTx(id){if(!last)return null;for(const t of last.mempool||[])if(t.id===id)return {t,status:'pending',height:null};for(const p of last.payments||[])if(p.id===id)return {t:p,status:'block '+(p.height??''),height:p.height};for(const b of [...(last.chain||[]),...(last.blocks||[])])for(const t of b.txs||[])if(t.id===id)return {t,status:'block '+b.header.height,height:b.header.height,b};return null}
+function showTx(id){const f=findTx(id);if(!f)return;view={type:'tx',id};const k=kindOf(f.t);openView('Transaction',`<div class="kv"><span>Tx</span><b>${copyEl(id,id)}</b></div><div class="kv"><span>Type</span><b>${k}</b></div><div class="kv"><span>Status</span><b>${f.status}</b></div><div class="kv"><span>Outputs</span><b></b></div>`+outsHtml(f.t.outputs))}
+function showBlock(h){const b=(last.chain||last.blocks||[]).find(x=>x.header.height===h);if(!b)return;view={type:'block',h};const txs=(b.txs||[]).map(t=>`<div class="kv"><span>${kindOf(t)} · ${copyEl(t.id,sh(t.id))}</span><b>${fq((t.outputs[0]||{}).value)} QCASH → ${t.outputs&&t.outputs[0]?copyEl(t.outputs[0].address):''}</b></div>`+outsHtml(t.outputs)).join('');
+ openView('Block '+h,`<div class="kv"><span>Height</span><b>${h}</b></div><div class="kv"><span>Slot</span><b>${b.header.slot}</b></div><div class="kv"><span>Hash</span><b>${copyEl(b.hash,b.hash)}</b></div><div class="kv"><span>PoH</span><b>${copyEl(b.header.poh,b.header.poh)}</b></div><div class="kv"><span>Transactions</span><b>${b.txs.length}</b></div>`+txs)}
+async function lookupAddr(a){a=(a||'').trim().toLowerCase();if(!/^[0-9a-f]{64}$/.test(a)){$('lookerr').style.display='block';$('lookerr').textContent='Enter a 64-character hex test address.';return}try{const w=await fetch(TESTNET+'/utxos?addr='+a).then(r=>{if(!r.ok)throw 0;return r.json()});showAddr(a,w)}catch(e){$('lookerr').style.display='block';$('lookerr').textContent='Could not look up that address.'}}
+function renderExplorer(o){last=o;const bl=o.blocks||[];
+ $('feed').innerHTML=bl.map(b=>`<div class="row clk" data-open="block" data-h="${b.header.height}"><span class="acc">${b.header.height}</span><span>${b.header.slot}</span><span class="hx">${sh(b.hash)}</span><span class="hx hide-s">${sh(b.header.poh)}</span><span>${b.txs.length}</span></div>`).join('');
+ const rows=[],seen=new Set();
+ for(const t of o.mempool||[]){rows.push({t,kind:kindOf(t)});seen.add(t.id)}
+ for(const p of o.payments||[]){if(seen.has(p.id))continue;seen.add(p.id);p.inputs=p.inputs||[{}];rows.push({t:p,kind:p.kind||kindOf(p)})}
+ for(const b of o.chain||[])for(const t of b.txs||[]){if(!t.inputs.length||seen.has(t.id))continue;seen.add(t.id);rows.push({t,kind:kindOf(t)})}
+ $('txs').innerHTML=rows.slice(0,12).map(r=>{const to=(r.t.outputs&&r.t.outputs[0]||{}).address||'';return `<div class="row clk" data-open="tx" data-id="${r.t.id}"><span class="acc">${sh(r.t.id)}</span><span>${fq((r.t.outputs[0]||{}).value)} QCASH</span><span class="hide-s">${to?copyEl(to):''}</span><span class="ok">${r.kind}</span></div>`}).join('')||'<div class="row"><span class="acc">No payments in the stored history yet</span><span></span><span class="hide-s"></span><span></span></div>';
+ if(view&&view.type==='addr')lookupAddr(view.a);else if(view&&view.type==='tx')showTx(view.id);else if(view&&view.type==='block')showBlock(view.h)}
+document.querySelector('.tbl').addEventListener('click',e=>{const c=e.target.closest('[data-copy]');if(c){e.preventDefault();e.stopPropagation();navigator.clipboard.writeText(c.dataset.copy).catch(()=>{});return}const r=e.target.closest('[data-open]');if(!r)return;if(r.dataset.open==='block')showBlock(+r.dataset.h);if(r.dataset.open==='tx')showTx(r.dataset.id)});
+$('lookf').addEventListener('submit',e=>{e.preventDefault();lookupAddr($('look').value)});
+$('xback').addEventListener('click',closeView);
+if(/^[0-9a-f]{64}$/i.test((location.hash||'').replace(/^#addr=/,''))){const a=location.hash.replace(/^#addr=/,'').toLowerCase();$('look').value=a;lookupAddr(a)}
+function mount(){if(stash)return;const sd=document.querySelector('.sd');stash=document.createDocumentFragment();while(sd.firstChild)stash.appendChild(sd.firstChild);
+ sd.innerHTML=`<div class="acct"><span>Your test balance</span><b id="nBal">0</b></div><label>Your test address</label><div class="mono" id="nAddr" style="font-size:11px;line-height:1.5;color:var(--m);word-break:break-all"></div>
+<div style="margin-top:14px"><button class="btn o" id="nFaucet">Get 5 test QCASH</button></div>
+<label>Send to address</label><input id="nTo" placeholder="64 hex characters, another test address" spellcheck="false">
+<label>Amount · QCASH</label><input id="nAmt" type="number" value="1" min="0.1" step="0.1">
+<button class="btn" id="nSend">Sign and send on public testnet</button><div id="nMsg" style="margin-top:14px;font-size:12px;line-height:1.5;color:var(--m);word-break:break-all;min-height:40px"></div>`;
+ $('nAddr').textContent=key(W.next-1).a;
+ const msg=t=>$('nMsg').textContent=t;
+ $('nFaucet').onclick=async()=>{msg('Requesting from the faucet…');try{const r=await post('/faucet',{address:key(W.next-1).a});msg(`Faucet payment included in block ${r.height}.\ntx ${r.txid}`)}catch(e){msg(e.message)}poll(true)};
+ $('nSend').onclick=async()=>{try{
+  const to=$('nTo').value.trim().toLowerCase(),amt=Math.round((+$('nAmt').value||0)*Q);
+  if(!/^[0-9a-f]{64}$/.test(to))return msg('Enter a 64-character hex test address.');if(amt<=0)return msg('Enter an amount.');
+  msg('Loading your coins…');const w=await fetch(TESTNET+'/utxos?'+addrs().map(a=>'addr='+a).join('&')).then(r=>r.json());
+  const mine=w.utxos.slice().sort((x,y)=>x.value-y.value),ins=[];let tot=0;
+  for(const u of mine){if(tot>=amt)break;ins.push(u);tot+=u.value}
+  if(tot<amt)return msg('Not enough test QCASH. Use the faucet first.');
+  const used=new Set(ins.map(u=>u.address));for(const u of mine)if(!ins.includes(u)&&used.has(u.address)){ins.push(u);tot+=u.value}
+  const t={inputs:ins.map(u=>({prev:{txid:u.txid,index:u.index}})),outputs:[{value:amt,address:to}],memo:''};
+  let ch=null;if(tot>amt){ch=key(W.next).a;t.outputs.push({value:tot-amt,address:ch})}
+  msg('Signing with one-time W-OTS keys…');await new Promise(r=>setTimeout(r,30));
+  const m=sighash(t),idx={};for(let i=0;i<W.next;i++)idx[key(i).a]=i;
+  t.inputs.forEach((x,k)=>{const kk=key(idx[ins[k].address]);x.pubkey=b64(cat(...kk.p));x.signature=b64(cat(...sign(kk.s,m)))});
+  const r=await post('/tx',{tx:t});if(ch){W.next++;saveW();$('nAddr').textContent=key(W.next-1).a}
+  msg(`Sent ${fq(amt)} QCASH on the public testnet, block ${r.height}.\ntx ${r.txid}`)}catch(e){msg(e.message)}poll(true)};}
+function unmount(){if(!stash)return;const sd=document.querySelector('.sd');sd.innerHTML='';sd.appendChild(stash);stash=null}
+let busy=false;
+async function poll(now){if(busy&&!now)return;busy=true;try{
+ const o=await fetch(TESTNET+'/overview?n=9&'+addrs().map(a=>'addr='+a).join('&')).then(r=>{if(!r.ok)throw 0;return r.json()});
+ const st=o.stats,bl=o.blocks;if(typeof st.height!=='number')throw 0;
+ window.__tn=true;mount();wal=o.wallet;
+ $('dh').textContent='One public testnet, the same for every visitor.';$('pl').textContent='hashcash-testnet · public node';$('pls').lastChild.textContent='Public testnet';
+ [...document.querySelectorAll('.stats span')].forEach((e,i)=>e.textContent=['Height','Supply','UTXOs','Mempool','PoH ticks'][i]);$('dH').textContent=st.height.toLocaleString();$('dS').textContent=(st.supply/Q).toLocaleString();$('dT').textContent=st.utxos;$('dB').textContent=st.mempool;$('dP').textContent=st.poh_ticks.toLocaleString();
+ renderExplorer(o);
+ const bal=wal.utxos.reduce((s,u)=>s+u.value,0);if($('nBal'))$('nBal').textContent=fq(bal);
+}catch(e){if(window.__tn){window.__tn=false;unmount()}$('dh').textContent='The public testnet could not be reached. This tab is showing a local chain.';$('pl').textContent='hashcash-devnet · local (in-browser)'}
+busy=false}
+poll();setInterval(poll,3000);
+})();
+</script>
+<script>
+document.getElementById('cacopy')?.addEventListener('click', async () => {
+  const b=document.getElementById('cacopy');
+  try { await navigator.clipboard.writeText('D3HzbYDt9tQTaPY7sNT7qprQs9B9JaYSR6fKncLgpump'); b.textContent='Copied'; setTimeout(()=>b.textContent='Copy',1200);} catch(e) {}
+});
+</script>
+
+<script>
+(function(){
+ // halftone hash mark
+ const c=document.getElementById('ht'),x=c.getContext('2d'),S=640,off=document.createElement('canvas');off.width=off.height=S;const o=off.getContext('2d');
+ function layer(draw){o.clearRect(0,0,S,S);o.filter='blur(26px)';o.fillStyle=o.strokeStyle='#000';draw();o.filter='none';return o.getImageData(0,0,S,S).data}
+ const bars=layer(()=>{o.lineWidth=74;o.lineCap='round';o.beginPath();[[250,120,250,520],[430,120,430,520],[110,260,560,260],[110,440,560,440]].forEach(a=>{o.moveTo(a[0],a[1]);o.lineTo(a[2],a[3])});o.stroke()});
+ const cell=layer(()=>{o.fillRect(287,297,106,106)});
+ const g=15;
+ for(let j=0;j<S/g;j++)for(let i=0;i<S/g;i++){const px=i*g+g/2,py=j*g+g/2,k=(Math.floor(py)*S+Math.floor(px))*4+3,b=bars[k]/255,v=cell[k]/255;
+  if(v>.35){x.fillStyle='#e8400f';x.beginPath();x.arc(px,py,Math.min(g*.52,v*g*.62),0,7);x.fill()}
+  else if(b>.06){x.fillStyle='#16130f';x.beginPath();x.arc(px,py,Math.min(g*.52,b*g*.6),0,7);x.fill()}}
+ // active tab
+ const tabs=[...document.querySelectorAll('#tabs a')],secs=tabs.map(a=>document.querySelector(a.getAttribute('href')));
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){tabs.forEach(t=>t.classList.toggle('on',t.getAttribute('href')==='#'+e.target.id));const a=tabs.find(t=>t.classList.contains('on'));a&&a.scrollIntoView({inline:'center',block:'nearest'})}}),{rootMargin:'-30% 0px -60% 0px'});
+ secs.forEach(s=>s&&io.observe(s));
+ // copy node commands
+ document.getElementById('nodecopy').onclick=async e=>{const t=[...document.querySelectorAll('#nodecmd')][0].textContent.split('\n').filter(l=>l.startsWith('$ ')).map(l=>l.slice(2)).join('\n');try{await navigator.clipboard.writeText(t);e.target.textContent='Copied';setTimeout(()=>e.target.textContent='Copy all',1400)}catch(_){}};
+ // public seed check
+ (async()=>{const s=document.getElementById('seed'),t=document.getElementById('seedt');try{const r=await fetch('/api/testnet/stats').then(r=>r.json());if(typeof r.height!=='number')throw 0;s.classList.add('up');t.innerHTML='Public testnet online · height <b style="color:var(--t);font-weight:500">'+r.height.toLocaleString()+'</b>. Your node runs its own chain until peer-to-peer lands (v0.2).'}catch(e){t.textContent='Public testnet unreachable right now. Your node still runs on its own.'}})();
+})();
+</script>
+</body></html>

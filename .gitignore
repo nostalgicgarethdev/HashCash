@@ -1,0 +1,8 @@
+chain.json
+wallet.json
+*.json.tmp
+/qcash
+.env*
+.vercel
+*.key
+*keypair*.json
