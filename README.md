@@ -55,4 +55,10 @@ Covers forgery, mining and spending, double-spend rejection, tampered transactio
 
 The Go module path is still `github.com/nostalgicgarethdev/quantumcash` for compatibility with existing deployments; build from a clone as shown above.
 
+## Token
+
+Official coin: `6szhajYHi5VLi5RKyjgHnLaYrRNjvixRbmM2YvZapump`
+
+[pump.fun](https://pump.fun/coin/6szhajYHi5VLi5RKyjgHnLaYrRNjvixRbmM2YvZapump)
+
 Licence: MIT
