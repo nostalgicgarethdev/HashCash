@@ -57,8 +57,8 @@ The Go module path is still `github.com/nostalgicgarethdev/quantumcash` for comp
 
 ## Token
 
-Official coin: `6szhajYHi5VLi5RKyjgHnLaYrRNjvixRbmM2YvZapump`
+Official coin: `8Mnwk7JKhjqEGRTuWfkK2jGuLu5uhhsokQqJxEcupump`
 
-[pump.fun](https://pump.fun/coin/6szhajYHi5VLi5RKyjgHnLaYrRNjvixRbmM2YvZapump)
+[pump.fun](https://pump.fun/coin/8Mnwk7JKhjqEGRTuWfkK2jGuLu5uhhsokQqJxEcupump)
 
 Licence: MIT
